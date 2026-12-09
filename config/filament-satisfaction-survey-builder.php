@@ -174,4 +174,10 @@ return [
     'user_model' => 'App\Models\User',
     'user_title_attribute' => 'name',
     'user_email_attribute' => 'email',
+
+    // Real database columns of the users table used by the search box of the
+    // "users" relation manager. Required when 'user_title_attribute' is a model
+    // accessor (not a column). Null = search 'user_title_attribute' itself.
+    // Example: ['first_name', 'last_name', 'email']
+    'user_search_columns' => null,
 ];

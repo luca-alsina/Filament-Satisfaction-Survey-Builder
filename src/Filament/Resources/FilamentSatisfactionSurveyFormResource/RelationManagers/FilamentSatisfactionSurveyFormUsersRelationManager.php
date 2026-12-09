@@ -92,6 +92,26 @@ class FilamentSatisfactionSurveyFormUsersRelationManager extends RelationManager
             ]);
     }
 
+    /**
+     * Real columns used by the search box. Falls back to the title attribute.
+     *
+     * @return array<int, string>|null
+     */
+    protected function userSearchColumns(): ?array
+    {
+        $columns = config('filament-satisfaction-survey-builder.user_search_columns');
+
+        return filled($columns) ? array_values((array) $columns) : null;
+    }
+
+    protected function userTitleIsColumn(): bool
+    {
+        $model = new (config('auth.providers.users.model', \Illuminate\Foundation\Auth\User::class));
+
+        return \Illuminate\Support\Facades\Schema::connection($model->getConnectionName())
+            ->hasColumn($model->getTable(), config('filament-satisfaction-survey-builder.user_title_attribute', 'name'));
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -101,8 +121,8 @@ class FilamentSatisfactionSurveyFormUsersRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('user.' . config('filament-satisfaction-survey-builder.user_title_attribute', 'name'))
                     ->label(__('filament-satisfaction-survey-builder::filament-resources.survey-form-users.table.columns.user_name'))
-                    ->sortable()
-                    ->searchable(),
+                    ->sortable($this->userTitleIsColumn())
+                    ->searchable($this->userSearchColumns()),
 
                 IconColumn::make('response_exists')
                     ->label(__('filament-satisfaction-survey-builder::filament-resources.survey-form-users.table.columns.response_exists'))
