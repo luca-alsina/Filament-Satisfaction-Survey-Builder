@@ -126,7 +126,9 @@ class FilamentSatisfactionSurveyFormUsersRelationManager extends RelationManager
 
                 IconColumn::make('response_exists')
                     ->label(__('filament-satisfaction-survey-builder::filament-resources.survey-form-users.table.columns.response_exists'))
-                    ->sortable()
+                    ->sortable(query: fn(Builder $query, string $direction): Builder => $query->orderByRaw(
+                        'entry is not null ' . ($direction === 'desc' ? 'desc' : 'asc')
+                    ))
                     ->boolean()
                     ->getStateUsing(fn($record) => $record->entry !== null),
 
